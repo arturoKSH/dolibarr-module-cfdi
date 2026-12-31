@@ -30,6 +30,9 @@ require_once __DIR__.'/../lib/cfdi.lib.php';
  */
 class ActionsCfdi
 {
+	/** Invoice extrafield whose text replaces every line description in the XML. */
+	const CONCEPT_EXTRAFIELD = 'cfdi_concept';
+
 	/**
 	 * @var DoliDB Database handler.
 	 */

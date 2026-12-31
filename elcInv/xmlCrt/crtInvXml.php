@@ -4,6 +4,7 @@
 include(DOL_DOCUMENT_ROOT.'/custom/cfdi/elcInv/xmlCrt/stampCfdi.php'); //ehm
 include(DOL_DOCUMENT_ROOT.'/custom/cfdi/elcInv/dbExc/excFetch.php'); //ehm
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+require_once DOL_DOCUMENT_ROOT.'/custom/cfdi/class/actions_cfdi.class.php';
 
 $xmlPath = DOL_DATA_ROOT."/facture/".$object->ref."/".$object->ref.".xml";
 $abortInvXml = function ($msg) use ($xmlPath) {
@@ -251,6 +252,9 @@ $concepts = crtElmnt($xml,'http://www.sat.gob.mx/cfd/4',"cfdi:Conceptos", $mainE
 $array=array('ClaveProdServ','ClaveUnidad','NoIdentificacion','Cantidad','Unidad','Descripcion','ValorUnitario','Importe','Descuento','ObjetoImp');
 
 
+// Optional text chosen by the customer; it replaces every line description.
+$genericConcept = trim(str_replace('|', ' ', (string) ($object->array_options['options_' . ActionsCfdi::CONCEPT_EXTRAFIELD] ?? '')));
+
 foreach ($objdtl as $key => $value2) {
 
     $concept = crtElmnt($xml,'http://www.sat.gob.mx/cfd/4',"cfdi:Concepto",$concepts);//PAT
@@ -262,7 +266,9 @@ foreach ($objdtl as $key => $value2) {
         $strVal = str_replace("&Ntilde;","Ñ",$strVal);
         $strVal = str_replace("&nbsp;"," ",$strVal);
         $strVal = str_replace("[\n|\r|\n\r]", "",$strVal);
-        if ($objGrl[0]['TipoDeComprobante']=='E' and $value == 'ClaveUnidad') {
+        if ($value == 'Descripcion' and $genericConcept !== '') {
+            createAttribt($xml, $concept, $value , cfdiAttributeText($genericConcept));
+        }elseif ($objGrl[0]['TipoDeComprobante']=='E' and $value == 'ClaveUnidad') {
 
             createAttribt($xml, $concept, $value , 'ACT'); 
         }elseif ($objGrl[0]['TipoDeComprobante']=='E' and $value == 'ClaveProdServ') {
@@ -278,7 +284,7 @@ foreach ($objdtl as $key => $value2) {
             // add Descripcion generic Venta in facture to general public macv
             createAttribt($xml, $concept, $value , 'Venta');   
         }else{
-            createAttribt($xml, $concept, $value , $strVal); 
+            createAttribt($xml, $concept, $value , $value == 'Descripcion' ? cfdiAttributeText($strVal) : $strVal); 
         }
               
         
