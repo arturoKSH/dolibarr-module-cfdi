@@ -206,9 +206,9 @@ function getDtlInv($id)
             ifnull(a.fk_product,'Servicio') NoIdentificacion,
             round(a.qty,6) Cantidad,
             ifnull(e.code,'Serv') Unidad,
-            a.description Descripcion,
+            coalesce(nullif(trim(a.description), ''), nullif(a.label, ''), c.label) Descripcion,
             round(a.subprice,6) ValorUnitario,
-            round(a.subprice* a.qty,6) Importe, 
+            round(a.subprice* a.qty,6) Importe,
             round((((a.subprice) * (a.remise_percent / 100))*a.qty),6) Descuento,
             '02' ObjetoImp,
             (a.qty*c.weight) as weight

@@ -452,3 +452,14 @@ function cfdiFmt($micros, $decimals)
 	$micros = cfdiRoundMicros($micros, $decimals);
 	return intdiv($micros, 1000000).'.'.substr(str_pad((string) ($micros % 1000000), 6, '0', STR_PAD_LEFT), 0, $decimals);
 }
+
+/**
+ * DOMAttr::$value parses entities, so a raw "&" (as in "M&M") would be dropped from the XML.
+ *
+ * @param  string $text Plain text, possibly with HTML entities
+ * @return string
+ */
+function cfdiAttributeText($text)
+{
+	return htmlspecialchars(html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_XML1, 'UTF-8');
+}
